@@ -1,0 +1,148 @@
+
+{% extends 'todos/base.html' %}
+
+{% block title %}My Tasks | TaskFlow{% endblock %}
+{% block page_heading %}{{ page_heading }}{% endblock %}
+
+{% block content %}
+
+<div class="welcome-section">
+    <div>
+        <h2>Manage your tasks</h2>
+        <p>Stay organized and make progress every day.</p>
+    </div>
+
+    <a href="#create-task" class="btn btn-primary px-4">
+        + New Task
+    </a>
+</div>
+
+<!-- Statistics -->
+<div class="row g-3 mb-4">
+
+    <div class="col-md-4">
+        <div class="stat-card">
+            <span class="stat-icon blue">▦</span>
+            <p>Total Tasks</p>
+            <h3>{{ total_count }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card">
+            <span class="stat-icon green">✓</span>
+            <p>Completed</p>
+            <h3>{{ completed_count }}</h3>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="stat-card">
+            <span class="stat-icon orange">◷</span>
+            <p>Pending</p>
+            <h3>{{ pending_count }}</h3>
+        </div>
+    </div>
+
+</div>
+
+<!-- Create Task -->
+<div class="content-card mb-4" id="create-task">
+    <h5 class="section-title">Create a new task</h5>
+
+    <form method="POST" action="{% url 'todo_create' %}">
+        {% csrf_token %}
+
+        {{ form.non_field_errors }}
+
+        <div class="mb-3">
+            <label class="form-label">Task title</label>
+            {{ form.title }}
+            {{ form.title.errors }}
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            {{ form.description }}
+            {{ form.description.errors }}
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            Add Task
+        </button>
+    </form>
+</div>
+
+<!-- Task List -->
+<div class="content-card">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="section-title mb-0">Your tasks</h5>
+        <span class="task-count">{{ todos|length }} tasks</span>
+    </div>
+
+    <div class="row g-3">
+
+        {% for todo in todos %}
+
+        <div class="col-12">
+            <div class="task-item">
+
+                <div class="task-main">
+
+                    <div class="task-status-dot {% if todo.completed %}done{% endif %}"></div>
+
+                    <div class="task-info">
+                        <h6 class="{% if todo.completed %}completed-title{% endif %}">
+                            {{ todo.title }}
+                        </h6>
+
+                        <p>{{ todo.description|default:"No description" }}</p>
+
+                        {% if todo.completed %}
+                            <span class="status-badge completed-badge">Completed</span>
+                        {% else %}
+                            <span class="status-badge pending-badge">Pending</span>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+                <div class="task-actions">
+
+                    <form method="POST" action="{% url 'todo_toggle' todo.pk %}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-sm btn-outline-success">
+                            {% if todo.completed %}Undo{% else %}Complete{% endif %}
+                        </button>
+                    </form>
+
+                    <a href="{% url 'todo_edit' todo.pk %}"
+                       class="btn btn-sm btn-outline-primary">
+                        Edit
+                    </a>
+
+                    <a href="{% url 'todo_delete' todo.pk %}"
+                       class="btn btn-sm btn-outline-danger">
+                        Delete
+                    </a>
+
+                </div>
+
+            </div>
+        </div>
+
+        {% empty %}
+
+        <div class="empty-state">
+            <div class="empty-icon">✓</div>
+            <h5>No tasks found</h5>
+            <p>Create a new task or choose another filter.</p>
+        </div>
+
+        {% endfor %}
+
+    </div>
+</div>
+
+{% endblock %}
